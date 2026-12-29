@@ -2189,12 +2189,12 @@ SharkyInitMenuSpec (SHARKY_MENU_SPEC *Spec, sharky_u32 LangEn)
     SharkyCopyUtf8 (Spec->Title, sizeof (Spec->Title), "Select Operating System");
     SharkyCopyUtf8 (Spec->HwInfo, sizeof (Spec->HwInfo), "Xiaomi Pad 6S Pro  ·  SM8550");
     SharkyCopyUtf8 (Spec->FooterHint, sizeof (Spec->FooterHint),
-      "Vol/Arrows Navigate   ·   Power/Enter Boot   ·   1-2 Quick Select   ·   D Set Default");
+      "Volume: Choose   ·   Power: Boot");
   } else {
     SharkyCopyUtf8 (Spec->Title, sizeof (Spec->Title), "选择启动系统");
     SharkyCopyUtf8 (Spec->HwInfo, sizeof (Spec->HwInfo), "小米平板 6S Pro  ·  SM8550");
     SharkyCopyUtf8 (Spec->FooterHint, sizeof (Spec->FooterHint),
-      "音量+/- / 方向 切换   ·   电源/回车 启动   ·   1-2 快速选择   ·   D 设为默认");
+      "音量键 选择   ·   电源键 启动");
   }
   for (sharky_u32 i = 0u; i < SHARKY_MENU_MAX_ITEMS; i++) {
     Spec->Items[i].Label[0] = '\0';
@@ -2478,7 +2478,7 @@ SharkyDrawPrimaryCard (
   sharky_u32 NameNum = (L->ScaleNum * ((L->PrimaryCount <= 2u) ? 72u : 60u)) / 100u;
 
   sharky_i32 DefReserve = 0;
-  const char *DefText = L->LangEn ? "DEFAULT" : "默认";
+  const char *DefText = "";
   sharky_i32 DefH   = SharkyScaleI32 (48, L->ScaleNum, L->ScaleDen);
   sharky_i32 StarR  = SharkyScaleI32 (10, L->ScaleNum, L->ScaleDen);
   sharky_u32 DefNum = (L->ScaleNum * 84u) / 100u;
@@ -2871,69 +2871,7 @@ SharkyMenuRenderRich (
   /* 1. Render full-screen starry-night alpine mountain lake wallpaper */
   SharkyFillBgRect (Fb, 0, 0, (sharky_i32)Fb->Width, (sharky_i32)Fb->Height);
 
-  /* 2. Top Header Bar: top-left Avatar + "幻梦OuO", top-right Clock + divider + minimalist icons */
-  {
-    sharky_i32 TopCy = L->AvatarRect.Y + L->AvatarRect.H / 2;
-    SharkyDrawBrandAvatar (Fb, L->AvatarRect.X, L->AvatarRect.Y, L->AvatarRect.W, L->ScaleNum, L->ScaleDen);
-    if (L->Spec.BrandName[0] != '\0') {
-      sharky_i32 BrandX = L->AvatarRect.X + L->AvatarRect.W + SharkyScaleI32 (26, L->ScaleNum, L->ScaleDen);
-      (void)SharkyDrawUtf8Text (Fb, &gSharkyFontLg, L->Spec.BrandName, BrandX, TopCy,
-                                SharkyScaleI32 (640, L->ScaleNum, L->ScaleDen), 0u,
-                                (L->ScaleNum * 54u) / 100u, L->ScaleDen, 0xF5F6F8u);
-    }
-
-    sharky_i32 RightEdge = L->TopBarRect.X + L->TopBarRect.W;
-    sharky_i32 IconSz    = SharkyScaleI32 (38, L->ScaleNum, L->ScaleDen);
-    sharky_i32 GearCx    = RightEdge - IconSz / 2;
-    sharky_i32 ScanCx    = GearCx - SharkyScaleI32 (80, L->ScaleNum, L->ScaleDen);
-    SharkyDrawTopBarIcons (Fb, GearCx, ScanCx, TopCy, IconSz);
-
-    if (L->Spec.ClockText[0] != '\0') {
-      sharky_i32 DivH = SharkyScaleI32 (36, L->ScaleNum, L->ScaleDen);
-      sharky_i32 DivW = SharkyScaleI32 (2,  L->ScaleNum, L->ScaleDen);
-      if (DivW < 1) { DivW = 1; }
-      sharky_i32 DivX = ScanCx - IconSz / 2 - SharkyScaleI32 (44, L->ScaleNum, L->ScaleDen);
-      SharkyFillRectAlpha (Fb, DivX, TopCy - DivH / 2, DivW, DivH, 0xFFFFFFu, 72u);
-
-      sharky_u32 ClkNum = (L->ScaleNum * 52u) / 100u;
-      sharky_i32 ClkW   = SharkyMeasureUtf8ScaledPx (&gSharkyFontLg, L->Spec.ClockText, ClkNum, L->ScaleDen);
-      sharky_i32 ClkX   = DivX - SharkyScaleI32 (42, L->ScaleNum, L->ScaleDen) - ClkW;
-      (void)SharkyDrawUtf8Text (Fb, &gSharkyFontLg, L->Spec.ClockText, ClkX, TopCy, ClkW + 16, 0u,
-                                ClkNum, L->ScaleDen, 0xF2F4F7u);
-    }
-  }
-
-  /* 3. Center Title ("选择启动系统") flanked by 4-point sparkles + fading silver lines */
-  {
-    sharky_i32 TitleCy = L->TitleRect.Y + L->TitleRect.H / 2;
-    sharky_i32 TitleW  = SharkyDrawUtf8Text (Fb, &gSharkyFontLg, L->Spec.Title, L->TitleRect.X,
-                                             TitleCy, L->TitleRect.W, 1u,
-                                             L->ScaleNum, L->ScaleDen, SHARKY_COL_TITLE);
-    sharky_i32 TitleLeft  = L->TitleRect.X + (L->TitleRect.W - TitleW) / 2;
-    sharky_i32 TitleRight = TitleLeft + TitleW;
-    sharky_i32 SpGap = SharkyScaleI32 (52,  L->ScaleNum, L->ScaleDen);
-    sharky_i32 SpRad = SharkyScaleI32 (16,  L->ScaleNum, L->ScaleDen);
-    sharky_i32 LnGap = SharkyScaleI32 (24,  L->ScaleNum, L->ScaleDen);
-    sharky_i32 LnLen = SharkyScaleI32 (164, L->ScaleNum, L->ScaleDen);
-    sharky_i32 LnThk = SharkyScaleI32 (2,   L->ScaleNum, L->ScaleDen);
-    if (LnThk < 1) { LnThk = 1; }
-
-    sharky_i32 SpL = TitleLeft  - SpGap;
-    sharky_i32 SpR = TitleRight + SpGap;
-    if (SpL - SpRad - LnGap - LnLen > 24 && SpR + SpRad + LnGap + LnLen < (sharky_i32)Fb->Width - 24) {
-      SharkyDrawSparkle4 (Fb, SpL, TitleCy, SpRad, 0xEAECEFu);
-      SharkyDrawSparkle4 (Fb, SpR, TitleCy, SpRad, 0xEAECEFu);
-      SharkyDrawTaperedLine (Fb, SpL - SpRad - LnGap - LnLen, TitleCy - LnThk / 2, LnLen, LnThk, 0u, 0xB4B8C0u, 145u);
-      SharkyDrawTaperedLine (Fb, SpR + SpRad + LnGap,         TitleCy - LnThk / 2, LnLen, LnThk, 1u, 0xB4B8C0u, 145u);
-    }
-  }
-
-  /* 4. Floating Live Hardware Telemetry Subtitle (clean text, no pill) */
-  if (L->Spec.HwInfo[0] != '\0') {
-    (void)SharkyDrawUtf8Text (Fb, &gSharkyFontSm, L->Spec.HwInfo, L->HwPillRect.X,
-                              L->HwPillRect.Y + L->HwPillRect.H / 2, L->HwPillRect.W, 1u,
-                              L->ScaleNum, L->ScaleDen, SHARKY_COL_HW_TX);
-  }
+  /* Clean menu: no creator branding, header icons/clock, hardware telemetry or subtitles. */
 
   /* 5. Interactive Frosted-Glass OS Cards, Unified Utility Capsule, and Circular Countdown Ring */
   SharkyMenuRenderInteractive (Fb, L, Selected, DefaultIndex, ProgressPermille, StatusText, StatusColorHex, NULL);
