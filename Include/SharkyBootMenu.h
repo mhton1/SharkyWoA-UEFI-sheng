@@ -2489,7 +2489,7 @@ SharkyDrawPrimaryCard (
     DefReserve = DefGap + DefW;
   }
 
-  sharky_i32 NameY = (E->Subtitle[0] != '\0') ? (R->Y + (R->H * 38) / 100) : IconCy;
+  sharky_i32 NameY = IconCy; /* Clean menu: OS name centered, no subtitle row. */
   sharky_i32 SubY  = R->Y + (R->H * 66) / 100;
   sharky_i32 NameMaxW = MaxTxW - DefReserve;
   if (NameMaxW < 64) { NameMaxW = MaxTxW; }
@@ -2512,7 +2512,7 @@ SharkyDrawPrimaryCard (
                               DefNum, L->ScaleDen, IsSelected ? 0xFFFFFFu : 0xDCE0E6u);
   }
 
-  if (E->Subtitle[0] != '\0') {
+  if (0u && E->Subtitle[0] != '\0') { /* clean menu: renderer hides subtitles/sizes */
     (void)SharkyDrawUtf8Text (Fb, &gSharkyFontSm, E->Subtitle, TxX, SubY, MaxTxW, 0u,
                               L->ScaleNum, L->ScaleDen, SubHex);
   }
