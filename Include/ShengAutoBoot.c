@@ -1737,6 +1737,9 @@ ShengShowDynamicBootMenu (
     }
   }
 
+  /* Clean menu: hide OS subtitles and their partition sizes. */
+  for (UINT32 CleanI = 0U; CleanI < ItemCount; CleanI++) { Items[CleanI].Subtitle[0] = '\0'; }
+  SpecPtr->HwInfo[0] = '\0';
   SpecPtr->ItemCount = (ItemCount > SHARKY_MENU_MAX_ITEMS) ? SHARKY_MENU_MAX_ITEMS : ItemCount;
   UINT32 PrimaryNum = 0U;
   for (UINT32 I = 0U; I < SpecPtr->ItemCount; I++) {
